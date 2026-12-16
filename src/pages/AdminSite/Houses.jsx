@@ -1,6 +1,4 @@
-import React from 'react'
-
-function Houses() {
+﻿function Houses() {
   return (
     <div>
       
@@ -9,3 +7,4 @@ function Houses() {
 }
 
 export default Houses
+

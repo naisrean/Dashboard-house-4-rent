@@ -1,6 +1,4 @@
-import React from 'react'
-
-function HousePost() {
+﻿function HousePost() {
   return (
     <div>
       
@@ -9,3 +7,4 @@ function HousePost() {
 }
 
 export default HousePost
+

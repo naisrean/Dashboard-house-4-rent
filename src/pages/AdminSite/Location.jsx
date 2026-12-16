@@ -1,6 +1,4 @@
-import React from 'react'
-
-function Location() {
+﻿function Location() {
   return (
     <div>
       
@@ -9,3 +7,4 @@ function Location() {
 }
 
 export default Location
+

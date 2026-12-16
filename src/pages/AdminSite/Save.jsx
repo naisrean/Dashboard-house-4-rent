@@ -1,6 +1,4 @@
-import React from 'react'
-
-function Save() {
+﻿function Save() {
   return (
     <div>
       
@@ -9,3 +7,4 @@ function Save() {
 }
 
 export default Save
+

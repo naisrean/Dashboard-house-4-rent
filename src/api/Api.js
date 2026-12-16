@@ -17,11 +17,25 @@ export async function apiRequest(path, options = {}) {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 
-  const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+  } catch {
+    throw new Error("Cannot reach API. Check VITE_API_BASE_URL / backend server.");
+  }
+
   const data = await res.json().catch(() => null);
 
+  if (res.status === 401) {
+    setToken(null);
+  }
+
   if (!res.ok) {
-    const error = new Error(data?.message || "Request failed");
+    const message =
+      data?.message ||
+      (data?.errors && Object.values(data.errors).flat().join(" ")) ||
+      `Request failed (${res.status})`;
+    const error = new Error(message);
     error.status = res.status;
     error.data = data;
     throw error;

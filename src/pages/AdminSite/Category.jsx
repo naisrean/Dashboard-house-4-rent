@@ -1,6 +1,4 @@
-import React from 'react'
-
-function Category() {
+﻿function Category() {
   return (
     <div>
       
@@ -9,3 +7,4 @@ function Category() {
 }
 
 export default Category
+

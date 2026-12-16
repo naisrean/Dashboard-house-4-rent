@@ -342,6 +342,9 @@ Public listings only include houses with at least one post with status `publishe
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
+| GET | `/admin/users` | List all users (paginated, 10 per page) | Admin |
+| GET | `/admin/houses` | List all houses with category, location, images (all statuses, paginated) | Admin |
+| GET | `/admin/house-posts` | List all house posts (all statuses, paginated). Optional `?status=pending\|published\|rejected\|rented` | Admin |
 | GET | `/admin/house-posts/pending` | List pending posts (10 per page) | Admin |
 | POST | `/admin/house-posts/{post}/publish` | Publish post, set `published_at`, notify active users | Admin |
 | POST | `/admin/house-posts/{post}/reject` | Reject post and clear `published_at` | Admin |
@@ -395,7 +398,10 @@ Public listings only include houses with at least one post with status `publishe
 | 38 | GET | `/house/{id}` | Public |
 | 39 | PUT/PATCH | `/house/{id}` | Admin |
 | 40 | DELETE | `/house/{id}` | Admin |
-| 41 | GET | `/admin/house-posts/pending` | Admin |
-| 42 | POST | `/admin/house-posts/{post}/publish` | Admin |
-| 43 | POST | `/admin/house-posts/{post}/reject` | Admin |
-| 44 | DELETE | `/admin/users/{user}` | Admin |
+| 41 | GET | `/admin/users` | Admin |
+| 42 | GET | `/admin/houses` | Admin |
+| 43 | GET | `/admin/house-posts` | Admin |
+| 44 | GET | `/admin/house-posts/pending` | Admin |
+| 45 | POST | `/admin/house-posts/{post}/publish` | Admin |
+| 46 | POST | `/admin/house-posts/{post}/reject` | Admin |
+| 47 | DELETE | `/admin/users/{user}` | Admin |

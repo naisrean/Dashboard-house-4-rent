@@ -1,6 +1,4 @@
-import React from 'react'
-
-function Notification() {
+﻿function Notification() {
   return (
     <div>
       
@@ -9,3 +7,4 @@ function Notification() {
 }
 
 export default Notification
+
