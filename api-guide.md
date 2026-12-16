@@ -20,6 +20,13 @@ All responses follow this shape:
 }
 ```
 
+Access levels:
+
+- **User**: authenticated active user (`status: active`)
+- **Admin**: authenticated active user with `role: admin`
+
+Missing/invalid token returns `401`. Inactive/blocked accounts and non-admin access return `403`.
+
 ---
 
 ## 1. Authentication
@@ -59,17 +66,17 @@ Returns `201` with `data.user` and `data.token`.
 
 Returns `200` with `data.user`, `data.token`, `data.token_type`.
 
-### Logout — `POST /logout` (auth)
+### Logout — `POST /logout` (user)
 
 Deletes the current Sanctum token.
 
-### Current User — `GET /user` (auth)
+### Current User — `GET /user` (user)
 
 Returns the authenticated user.
 
 ---
 
-## 2. Manage Profile (auth)
+## 2. Manage Profile (user)
 
 ### View Profile — `GET /profile`
 
@@ -106,7 +113,7 @@ Both fields optional (`sometimes`). `phone` must be unique.
 
 ---
 
-## 3. Post a House (auth)
+## 3. Post a House (user)
 
 ### Create House Post — `POST /house-posts`
 
@@ -132,7 +139,7 @@ Both fields optional (`sometimes`). `phone` must be unique.
 
 New posts are created with status `pending`. Returns `201`.
 
-### Upload Additional House Images — `POST /house-posts/{id}/images` (auth)
+### Upload Additional House Images — `POST /house-posts/{id}/images` (user)
 
 `multipart/form-data`:
 
@@ -140,13 +147,13 @@ New posts are created with status `pending`. Returns `201`.
 |---|---|---|
 | images[] | file(s) | required, image, max:5120 KB each |
 
-### Delete a House Image — `DELETE /house-posts/images/{imageId}` (auth)
+### Delete a House Image — `DELETE /house-posts/images/{imageId}` (user)
 
 Deletes the image file and record (owner only).
 
 ---
 
-## 4. Manage Their House Posts (auth)
+## 4. Manage Their House Posts (user)
 
 ### List My Posts — `GET /house-posts`
 
@@ -182,13 +189,13 @@ All fields optional, same rules as create. Users cannot change `status`.
 }
 ```
 
-### Delete Post — `DELETE /house-posts/{id}` (auth)
+### Delete Post — `DELETE /house-posts/{id}` (user)
 
 Deletes the post. Related house, location, and image files are removed when no other post uses the house.
 
 ---
 
-## 5. Notifications (auth)
+## 5. Notifications (user)
 
 ### List Notifications — `GET /notifications`
 
@@ -216,7 +223,7 @@ Query params: `?is_read=0|1`, `?page=1`. Paginated (10 per page).
 
 ---
 
-## 6. Saved House Posts (auth)
+## 6. Saved House Posts (user)
 
 ### List Saved Posts — `GET /saves`
 
@@ -244,15 +251,15 @@ Deletes the save record (owner only).
 
 ---
 
-## 7. Categories (public)
+## 7. Categories (GET public, writes admin)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/category` | List all categories |
-| POST | `/category` | Create category |
-| GET | `/category/{id}` | Show category |
-| PUT/PATCH | `/category/{id}` | Update category |
-| DELETE | `/category/{id}` | Delete category |
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/category` | List all categories | Public |
+| POST | `/category` | Create category | Admin |
+| GET | `/category/{id}` | Show category | Public |
+| PUT/PATCH | `/category/{id}` | Update category | Admin |
+| DELETE | `/category/{id}` | Delete category | Admin |
 
 **Create / Update Body**
 
@@ -268,15 +275,15 @@ Deletes the save record (owner only).
 
 ---
 
-## 8. Locations (public)
+## 8. Locations (GET public, writes admin)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/location` | List all locations (paginated) |
-| POST | `/location` | Create location |
-| GET | `/location/{id}` | Show location |
-| PUT/PATCH | `/location/{id}` | Update location |
-| DELETE | `/location/{id}` | Delete location (blocked if used by houses) |
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/location` | List all locations (paginated) | Public |
+| POST | `/location` | Create location | Admin |
+| GET | `/location/{id}` | Show location | Public |
+| PUT/PATCH | `/location/{id}` | Update location | Admin |
+| DELETE | `/location/{id}` | Delete location (blocked if used by houses) | Admin |
 
 **Create / Update Body**
 
@@ -296,15 +303,17 @@ Only `province` is required; all other fields are nullable.
 
 ---
 
-## 9. Houses (public)
+## 9. Houses (GET public, writes admin)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/house` | List houses with category & location (paginated) |
-| POST | `/house` | Create house (with location) |
-| GET | `/house/{id}` | Show house |
-| PUT/PATCH | `/house/{id}` | Update house |
-| DELETE | `/house/{id}` | Delete house |
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/house` | List published houses with category & location (paginated) | Public |
+| POST | `/house` | Create house (with location) | Admin |
+| GET | `/house/{id}` | Show published house | Public |
+| PUT/PATCH | `/house/{id}` | Update house | Admin |
+| DELETE | `/house/{id}` | Delete house | Admin |
+
+Public listings only include houses with at least one post with status `published`.
 
 **Create / Update Body**
 
@@ -329,47 +338,64 @@ Only `province` is required; all other fields are nullable.
 
 ---
 
+## 10. Admin (admin)
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/admin/house-posts/pending` | List pending posts (10 per page) | Admin |
+| POST | `/admin/house-posts/{post}/publish` | Publish post, set `published_at`, notify active users | Admin |
+| POST | `/admin/house-posts/{post}/reject` | Reject post and clear `published_at` | Admin |
+| DELETE | `/admin/users/{user}` | Delete a user (cannot delete own account) | Admin |
+
+`{post}` and `{user}` are IDs. Publish/reject accept an empty JSON body.
+
+---
+
 ## Quick Reference
 
-| # | Method | Endpoint | Auth |
+| # | Method | Endpoint | Access |
 |---|---|---|---|
-| 1 | POST | `/register` | No |
-| 2 | POST | `/login` | No |
-| 3 | POST | `/logout` | Yes |
-| 4 | GET | `/user` | Yes |
-| 5 | GET | `/profile` | Yes |
-| 6 | PUT | `/profile` | Yes |
-| 7 | POST | `/profile/password` | Yes |
-| 8 | POST | `/profile/image` | Yes |
-| 9 | GET | `/house-posts` | Yes |
-| 10 | POST | `/house-posts` | Yes |
-| 11 | GET | `/house-posts/{id}` | Yes |
-| 12 | PUT | `/house-posts/{id}` | Yes |
-| 13 | DELETE | `/house-posts/{id}` | Yes |
-| 14 | POST | `/house-posts/{id}/images` | Yes |
-| 15 | DELETE | `/house-posts/images/{imageId}` | Yes |
-| 16 | GET | `/notifications` | Yes |
-| 17 | GET | `/notifications/unread-count` | Yes |
-| 18 | POST | `/notifications/read-all` | Yes |
-| 19 | GET | `/notifications/{id}` | Yes |
-| 20 | POST | `/notifications/{id}/read` | Yes |
-| 21 | DELETE | `/notifications/{id}` | Yes |
-| 22 | GET | `/saves` | Yes |
-| 23 | POST | `/saves` | Yes |
-| 24 | GET | `/saves/{id}` | Yes |
-| 25 | DELETE | `/saves/{id}` | Yes |
-| 26 | GET | `/category` | No |
-| 27 | POST | `/category` | No |
-| 28 | GET | `/category/{id}` | No |
-| 29 | PUT/PATCH | `/category/{id}` | No |
-| 30 | DELETE | `/category/{id}` | No |
-| 31 | GET | `/location` | No |
-| 32 | POST | `/location` | No |
-| 33 | GET | `/location/{id}` | No |
-| 34 | PUT/PATCH | `/location/{id}` | No |
-| 35 | DELETE | `/location/{id}` | No |
-| 36 | GET | `/house` | No |
-| 37 | POST | `/house` | No |
-| 38 | GET | `/house/{id}` | No |
-| 39 | PUT/PATCH | `/house/{id}` | No |
-| 40 | DELETE | `/house/{id}` | No |
+| 1 | POST | `/register` | Public |
+| 2 | POST | `/login` | Public |
+| 3 | POST | `/logout` | User |
+| 4 | GET | `/user` | User |
+| 5 | GET | `/profile` | User |
+| 6 | PUT | `/profile` | User |
+| 7 | POST | `/profile/password` | User |
+| 8 | POST | `/profile/image` | User |
+| 9 | GET | `/house-posts` | User |
+| 10 | POST | `/house-posts` | User |
+| 11 | GET | `/house-posts/{id}` | User |
+| 12 | PUT | `/house-posts/{id}` | User |
+| 13 | DELETE | `/house-posts/{id}` | User |
+| 14 | POST | `/house-posts/{id}/images` | User |
+| 15 | DELETE | `/house-posts/images/{imageId}` | User |
+| 16 | GET | `/notifications` | User |
+| 17 | GET | `/notifications/unread-count` | User |
+| 18 | POST | `/notifications/read-all` | User |
+| 19 | GET | `/notifications/{id}` | User |
+| 20 | POST | `/notifications/{id}/read` | User |
+| 21 | DELETE | `/notifications/{id}` | User |
+| 22 | GET | `/saves` | User |
+| 23 | POST | `/saves` | User |
+| 24 | GET | `/saves/{id}` | User |
+| 25 | DELETE | `/saves/{id}` | User |
+| 26 | GET | `/category` | Public |
+| 27 | POST | `/category` | Admin |
+| 28 | GET | `/category/{id}` | Public |
+| 29 | PUT/PATCH | `/category/{id}` | Admin |
+| 30 | DELETE | `/category/{id}` | Admin |
+| 31 | GET | `/location` | Public |
+| 32 | POST | `/location` | Admin |
+| 33 | GET | `/location/{id}` | Public |
+| 34 | PUT/PATCH | `/location/{id}` | Admin |
+| 35 | DELETE | `/location/{id}` | Admin |
+| 36 | GET | `/house` | Public |
+| 37 | POST | `/house` | Admin |
+| 38 | GET | `/house/{id}` | Public |
+| 39 | PUT/PATCH | `/house/{id}` | Admin |
+| 40 | DELETE | `/house/{id}` | Admin |
+| 41 | GET | `/admin/house-posts/pending` | Admin |
+| 42 | POST | `/admin/house-posts/{post}/publish` | Admin |
+| 43 | POST | `/admin/house-posts/{post}/reject` | Admin |
+| 44 | DELETE | `/admin/users/{user}` | Admin |

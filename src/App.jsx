@@ -1,21 +1,25 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
-import RouteApp from './RouterApp/RouteApp'
-import Sidebar from './Components/Sidebar'
-
+import "./App.css";
+import { useLocation } from "react-router-dom";
+import RouteApp from "./RouterApp/RouteApp";
+import Sidebar from "./Components/Sidebar";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const location = useLocation();
+  const isAuthPage =
+    location.pathname === "/login" || location.pathname === "/register";
+
+  if (isAuthPage) {
+    return <RouteApp />;
+  }
 
   return (
-    <>
-      <Sidebar/>
-      <RouteApp/>
-    </>
-  )
+    <div className="flex h-screen bg-[#F8FAFC] overflow-hidden">
+      <Sidebar />
+      <div className="flex-1 min-w-0 overflow-y-auto">
+        <RouteApp />
+      </div>
+    </div>
+  );
 }
 
 export default App
