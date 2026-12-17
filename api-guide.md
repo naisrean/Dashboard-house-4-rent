@@ -343,6 +343,9 @@ Public listings only include houses with at least one post with status `publishe
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | GET | `/admin/users` | List all users (paginated, 10 per page) | Admin |
+| POST | `/admin/users` | Create a user (can set role/status) | Admin |
+| GET | `/admin/users/{user}` | View a user's profile/details with their house posts and saved posts | Admin |
+| PUT/PATCH | `/admin/users/{user}` | Update a user (name/phone/email/password/role/status) | Admin |
 | GET | `/admin/houses` | List all houses with category, location, images (all statuses, paginated) | Admin |
 | GET | `/admin/house-posts` | List all house posts (all statuses, paginated). Optional `?status=pending\|published\|rejected\|rented` | Admin |
 | GET | `/admin/house-posts/pending` | List pending posts (10 per page) | Admin |
@@ -350,7 +353,35 @@ Public listings only include houses with at least one post with status `publishe
 | POST | `/admin/house-posts/{post}/reject` | Reject post and clear `published_at` | Admin |
 | DELETE | `/admin/users/{user}` | Delete a user (cannot delete own account) | Admin |
 
-`{post}` and `{user}` are IDs. Publish/reject accept an empty JSON body.
+**Create User Body (`POST /admin/users`)**
+
+```json
+{
+  "name": "New User",
+  "phone": "012345678",
+  "email": "newuser@example.com",
+  "password": "password123",
+  "password_confirmation": "password123",
+  "role": "user",
+  "status": "active"
+}
+```
+
+**Update User Body (`PUT/PATCH /admin/users/{user}`)** — all fields optional (`sometimes`):
+
+```json
+{
+  "name": "Updated Name",
+  "phone": "098765432",
+  "email": "updated@example.com",
+  "password": "newpassword123",
+  "password_confirmation": "newpassword123",
+  "role": "admin",
+  "status": "active"
+}
+```
+
+`role`: `user` or `admin` (default `user` on create). `status`: `active`, `inactive`, or `blocked` (default `active` on create). Admin cannot change own role or deactivate own account. `{post}` and `{user}` are IDs. Publish/reject accept an empty JSON body.
 
 ---
 
@@ -399,9 +430,12 @@ Public listings only include houses with at least one post with status `publishe
 | 39 | PUT/PATCH | `/house/{id}` | Admin |
 | 40 | DELETE | `/house/{id}` | Admin |
 | 41 | GET | `/admin/users` | Admin |
-| 42 | GET | `/admin/houses` | Admin |
-| 43 | GET | `/admin/house-posts` | Admin |
-| 44 | GET | `/admin/house-posts/pending` | Admin |
-| 45 | POST | `/admin/house-posts/{post}/publish` | Admin |
-| 46 | POST | `/admin/house-posts/{post}/reject` | Admin |
-| 47 | DELETE | `/admin/users/{user}` | Admin |
+| 42 | POST | `/admin/users` | Admin |
+| 43 | GET | `/admin/users/{user}` | Admin |
+| 44 | PUT/PATCH | `/admin/users/{user}` | Admin |
+| 45 | GET | `/admin/houses` | Admin |
+| 46 | GET | `/admin/house-posts` | Admin |
+| 47 | GET | `/admin/house-posts/pending` | Admin |
+| 48 | POST | `/admin/house-posts/{post}/publish` | Admin |
+| 49 | POST | `/admin/house-posts/{post}/reject` | Admin |
+| 50 | DELETE | `/admin/users/{user}` | Admin |

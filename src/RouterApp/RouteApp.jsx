@@ -1,6 +1,7 @@
 ﻿import { Navigate, Route, Routes } from "react-router-dom";
 import Dashboard from "../pages/AdminSite/Dashboard";
 import User from "../pages/AdminSite/User";
+import ProfileUser from "../pages/AdminSite/ProfileUser";
 import Houses from "../pages/AdminSite/Houses";
 import HousePost from "../pages/AdminSite/HousePost";
 import Category from "../pages/AdminSite/Category";
@@ -32,6 +33,14 @@ function RouteApp() {
         element={
           <RequireAdmin>
             <User />
+          </RequireAdmin>
+        }
+      />
+      <Route
+        path="/user/:id"
+        element={
+          <RequireAdmin>
+            <ProfileUser />
           </RequireAdmin>
         }
       />

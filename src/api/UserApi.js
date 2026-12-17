@@ -45,3 +45,21 @@ export const uploadProfileImage = (file) => {
   form.append("profile_image", file);
   return apiRequest("/profile/image", { method: "POST", body: form });
 };
+
+export const getUsers = (page = 1) => apiRequest(`/admin/users?page=${page}`);
+
+export const getUser = (id) => apiRequest(`/admin/users/${id}`);
+
+export const deleteUser = (id) => apiRequest(`/admin/users/${id}`, { method: "DELETE" });
+
+export const createUser = (payload) =>
+  apiRequest("/admin/users", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const updateUser = (id, payload) =>
+  apiRequest(`/admin/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
